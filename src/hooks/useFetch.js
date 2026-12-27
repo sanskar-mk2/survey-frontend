@@ -1,10 +1,37 @@
 import React from "react";
- import { useAsyncDebounce } from 'react-table';
 import { API_MSG1 } from "constants/msg";
 import { asyncWrapper , isFunction } from "utils/commonutils";
 import axios from 'axios';
 import client , {METHODS} from "api/client";
 const UNMOUNTED_COMPONENT = 'component unmount';
+
+function useAsyncDebounce(defaultFn, defaultWait = 0) {
+  const debounceRef = React.useRef({});
+  debounceRef.current.defaultFn = defaultFn;
+  debounceRef.current.defaultWait = defaultWait;
+  return React.useCallback((...args) => {
+    if (!debounceRef.current.promise) {
+      debounceRef.current.promise = new Promise((resolve, reject) => {
+        debounceRef.current.resolve = resolve;
+        debounceRef.current.reject = reject;
+      });
+    }
+    if (debounceRef.current.timeout) {
+      clearTimeout(debounceRef.current.timeout);
+    }
+    debounceRef.current.timeout = setTimeout(async () => {
+      delete debounceRef.current.timeout;
+      try {
+        debounceRef.current.resolve(await debounceRef.current.defaultFn(...args));
+      } catch (err) {
+        debounceRef.current.reject(err);
+      } finally {
+        delete debounceRef.current.promise;
+      }
+    }, debounceRef.current.defaultWait);
+    return debounceRef.current.promise;
+  }, []);
+}
 
 const useFetch = ({ 
   initialUrl = null,
