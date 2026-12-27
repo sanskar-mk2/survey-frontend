@@ -22,7 +22,7 @@ export const asyncWrapper = (promise) =>
 
 export const isFunction = (fn) => typeof fn === 'function';
 
-export const getImg = (slug) => (slug ? process.env.BASE_URL + slug : Avatar);
+export const getImg = (slug) => (slug ? (import.meta.env.VITE_BASE_URL || "") + slug : Avatar);
 export const type = {
   text: 'text',
   radio: 'radio',
